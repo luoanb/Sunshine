@@ -918,10 +918,10 @@ TEST_F(VirtualHidDeviceTest, TranslatesMouseAndKeyboardInput) {
   const auto keyboard_submit_count = context()->keyboard->submit_count();
   const std::string text = "Sunshine \u{2600}";
   platf::virtualhid::unicode(*context(), text.data(), static_cast<int>(text.size()));
-  EXPECT_EQ(context()->keyboard->submit_count(), keyboard_submit_count + 1);
+  EXPECT_EQ(context()->keyboard->submit_count(), keyboard_submit_count + 10);
   platf::virtualhid::unicode(*context(), nullptr, 1);
   platf::virtualhid::unicode(*context(), text.data(), 0);
-  EXPECT_EQ(context()->keyboard->submit_count(), keyboard_submit_count + 1);
+  EXPECT_EQ(context()->keyboard->submit_count(), keyboard_submit_count + 10);
 
   ASSERT_TRUE(context()->mouse->close().ok());
   ASSERT_TRUE(context()->keyboard->close().ok());
@@ -1182,7 +1182,7 @@ TEST_F(VirtualHidDeviceTest, PlatformWrappersForwardToVirtualHidContext) {
   const std::string text = "wrapper";
   const auto keyboard_count = platform_context.keyboard->submit_count();
   platf::unicode(platform_input, text.data(), static_cast<int>(text.size()));
-  EXPECT_EQ(platform_context.keyboard->submit_count(), keyboard_count + 1);
+  EXPECT_EQ(platform_context.keyboard->submit_count(), keyboard_count + 7);
 
   config::input.gamepad = "ds5";
   const auto capabilities = static_cast<std::uint16_t>(LI_CCAP_ACCEL | LI_CCAP_GYRO | LI_CCAP_TOUCHPAD | LI_CCAP_BATTERY_STATE);

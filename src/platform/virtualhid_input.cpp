@@ -6,6 +6,7 @@
 // standard includes
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -25,6 +26,7 @@
 #include "src/config.h"
 #include "src/logging.h"
 #include "virtualhid_input.h"
+#include "virtualhid_text.h"
 
 using namespace std::literals;
 
@@ -979,9 +981,18 @@ namespace platf::virtualhid {
   }
 
   void unicode(input_context_t &context, const char *utf8, int size) {
-    if (context.keyboard && utf8 && size > 0) {
-      log_failure("submit libvirtualhid text input"sv, context.keyboard->type_text({.text = std::string {utf8, static_cast<std::size_t>(size)}}));
+    if (!context.keyboard || !utf8 || size <= 0) {
+      return;
     }
+
+    constexpr auto code_point_delay = std::chrono::milliseconds {5};
+    type_text_paced(
+      std::string_view {utf8, static_cast<std::size_t>(size)},
+      [&context](std::string_view code_point) {
+        log_failure("submit libvirtualhid text input"sv, context.keyboard->type_text({.text = std::string {code_point}}));
+      },
+      code_point_delay
+    );
   }
 
   void touch_update(client_context_t &context, const touch_port_t &touch_port, const touch_input_t &touch) {

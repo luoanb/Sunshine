@@ -98,3 +98,7 @@ confirmed, tell the author in the review summary that the PR needs to be rebased
 merging. Do not infer conflicts from an unknown or pending mergeability status.
 
 When approving a pull request, the approval itself is sufficient. Do not add a comment solely to accompany it.
+
+<!-- new-paradigm:begin -->
+本项目使用人机协同编程机制。Agent 开始任务前必须阅读 [.new-paradigm/AGENTS.md](.new-paradigm/AGENTS.md)。
+<!-- new-paradigm:end -->
