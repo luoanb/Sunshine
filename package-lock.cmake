@@ -71,6 +71,8 @@ CPMDeclarePackage(libvirtualhid
         # Windows compiles a source file from this submodule.
         GIT_SUBMODULES third-party/lizardbyte-common
         GIT_SUBMODULES_RECURSE FALSE
+        # Pace each Ctrl+Shift+U sequence so the host input method can consume it.
+        PATCHES "${CMAKE_CURRENT_LIST_DIR}/packaging/linux/patches/libvirtualhid-unicode-hex-delay.patch"
 )
 
 # moonlight-common-c

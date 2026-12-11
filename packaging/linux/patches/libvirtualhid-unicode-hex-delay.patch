@@ -1,0 +1,34 @@
+diff --git a/src/platform/linux/uhid_backend.cpp b/src/platform/linux/uhid_backend.cpp
+index 860c158..779eb5e 100644
+--- a/src/platform/linux/uhid_backend.cpp
++++ b/src/platform/linux/uhid_backend.cpp
+@@ -963,6 +963,7 @@ namespace lvh::detail {
+         {.key_code = 0x0D, .pressed = true},
+         {.key_code = 0x0D, .pressed = false},
+       }};
++      static constexpr auto unicode_hex_key_delay = std::chrono::milliseconds {5};
+ 
+       for (const auto codepoint : decode_utf8(text)) {
+         const auto hex = uppercase_hex(codepoint);
+@@ -970,6 +971,7 @@ namespace lvh::detail {
+         if (const auto status = submit_keyboard_events(unicode_hex_prefix, submit_key_event); !status.ok()) {
+           return status;
+         }
++        std::this_thread::sleep_for(unicode_hex_key_delay);
+ 
+         for (const auto digit : hex) {
+           const auto key_code = hex_digit_key_code(digit);
+@@ -980,11 +982,13 @@ namespace lvh::detail {
+           if (const auto status = submit_keyboard_events(digit_events, submit_key_event); !status.ok()) {
+             return status;
+           }
++          std::this_thread::sleep_for(unicode_hex_key_delay);
+         }
+ 
+         if (const auto status = submit_keyboard_events(unicode_hex_suffix, submit_key_event); !status.ok()) {
+           return status;
+         }
++        std::this_thread::sleep_for(unicode_hex_key_delay);
+       }
+ 
+       return OperationStatus::success();

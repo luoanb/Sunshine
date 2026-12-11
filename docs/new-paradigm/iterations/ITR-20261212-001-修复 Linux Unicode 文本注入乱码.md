@@ -7,7 +7,7 @@
 > 下位产物：`virtualhid_text.h` 与 `virtualhid_input.cpp` 文件级契约、实现、测试、deb 与验收结果
 > 原始输入：[`BIN-20261212-001-Linux Unicode 文本注入乱码.md`](../inputs/BIN-20261212-001-Linux%20Unicode%20文本注入乱码.md) · 输入 001–005
 > 阻断事项：无
-> 可继续位置：人工产品验收：从 Quest 粘贴含中文和全角标点的长文本，核对验收条件 1–4
+> 可继续位置：人工产品验收：重新从 Quest 粘贴同一段文字两次，核对两次结果与原文一致
 
 ## 产品变化
 
@@ -44,8 +44,9 @@
 |---|---|---|---|---|
 | `src/platform/virtualhid_text.h` | [`virtualhid_text.h.md`](../contracts/src/platform/virtualhid_text.h.md) | 新建 | UTF-8 码点拆分与按码点节流发送 | 生效 |
 | `src/platform/virtualhid_input.cpp` | [`virtualhid_input.cpp.md`](../contracts/src/platform/virtualhid_input.cpp.md) | 更新 | `unicode` 改为逐码点节流下发 | 生效 |
+| `package-lock.cmake` | [`package-lock.cmake.md`](../contracts/package-lock.cmake.md) | 更新 | 固定 libvirtualhid 版本并应用按键组间延迟补丁 | 生效 |
 
-- 契约结果：两份契约已形成并生效，无阻断。
+- 契约结果：三份契约已形成并生效，无阻断。
 - 实现诉求：有；构建 deb 并安装验证。
 
 ## 交付与验收
@@ -68,3 +69,15 @@
   - 新包版本为 `0.0.0-aa15109-dirty`，基于 master；与旧版的功能差异未逐项回归。
   - 全量测试未跑完，属于本次验证的未知项。
 - 未完成项：Quest 真机粘贴验收（验收条件 1–4）；fork 提交与推送。
+
+### 修复迭代 2（2026-12-12）
+
+- 新证据：同一段文字两次粘贴结果不同，且都丢失整段字符；出现 `男2f女`（`2f` 为 `/` 的十六进制）与未分配码位 `U+...`。说明仅按码点间延迟不足。
+- 根因修正：`type_text` 会一次性提交整个 `Ctrl+Shift+U` 序列，字符之间的 sleep 不能给序列内部的 prefix/digit/suffix 留出处理时间；输入法仍可能吞掉/合并多位十六进制。
+- 新变更：
+  - 新增 `packaging/linux/patches/libvirtualhid-unicode-hex-delay.patch`，在 `type_text_with_unicode_hex` 的 prefix、每个 hex digit 和 suffix 之间各等待 5ms。
+  - `package-lock.cmake` 通过 CPM `PATCHES` 应用该补丁；补丁失败即构建失败。
+  - 保留 `virtualhid_input.cpp` 的逐码点 5ms 间隔，作为第二层保护。
+- 重新构建与安装：`sunshine_0.0.0-769e71f-dirty_amd64.deb` 已安装；服务 active。
+- 验证：`VirtualHidTextTest` 5/5；libvirtualhid 补丁在干净配置中成功应用。
+- 未完成项：用户重新粘贴同一段文字两次，确认两次都与原文一致。
